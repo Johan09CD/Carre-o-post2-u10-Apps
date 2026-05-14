@@ -4,20 +4,33 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 
 /**
- * Actividad principal de la aplicación CICDApp.
- * Implementa una calculadora básica para demostrar el pipeline CI/CD.
+ * Actividad principal. Decide en runtime cual home renderizar segun
+ * el feature flag new_home_screen_enabled expuesto por MainViewModel
+ * desde Firebase Remote Config.
  */
 class MainActivity : AppCompatActivity() {
 
+    private val viewModel: MainViewModel by viewModels()
     private val calculator = Calculator()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
 
+        if (viewModel.isNewHomeEnabled) {
+            // Nueva experiencia (flag activado en consola de Firebase)
+            setContentView(R.layout.activity_main_new)
+        } else {
+            // Experiencia legacy (calculadora)
+            setContentView(R.layout.activity_main)
+            bindLegacyHome()
+        }
+    }
+
+    private fun bindLegacyHome() {
         val etNumA = findViewById<EditText>(R.id.etNumberA)
         val etNumB = findViewById<EditText>(R.id.etNumberB)
         val tvResult = findViewById<TextView>(R.id.tvResult)
